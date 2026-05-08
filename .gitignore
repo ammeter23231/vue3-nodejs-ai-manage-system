@@ -1,0 +1,19 @@
+# 后端（Java）
+target/
+*.class
+*.log
+*.war
+.idea/
+*.iml
+.settings/
+.classpath
+.project
+application-local.properties  # 本地配置不提交
+
+# 前端（Vue3）
+node_modules/
+dist/
+.DS_Store
+*.local
+.env.local
+.env.*.local
