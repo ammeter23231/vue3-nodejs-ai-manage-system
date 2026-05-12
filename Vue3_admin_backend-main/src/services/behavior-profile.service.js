@@ -174,5 +174,6 @@ function startBehaviorProfileCron() {
 module.exports = {
   ensureUserProfileInitialized,
   refreshProfilesForActiveUsers,
-  startBehaviorProfileCron
+  startBehaviorProfileCron,
+  recalculateProfileByBusinessUserId
 };

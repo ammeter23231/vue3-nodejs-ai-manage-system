@@ -4,7 +4,7 @@ const md5 = require('md5');
 const { userLogin, userLoginByPhone, getUserByPhone, registerUser, getUserPermissions, updateCurrentUserAvatar } = require('../dataBase/api');
 const { verifyToken } = require('../utils/verifyToken');
 const { issueTokenPair, rotateRefreshToken, revokeRefreshToken } = require('../utils/tokenService');
-const { filterCodesByDecay } = require('../src/services/permission-guard.service');
+const { filterCodesByDecay, clearRiskDecay } = require('../src/services/permission-guard.service');
 const REFRESH_COOKIE_NAME = 'refreshToken';
 
 // --- 短信验证码（本地开发版：内存存储 + TTL + 控制台打印） ---
@@ -267,6 +267,23 @@ router.post('/admin/acl/index/logout', verifyToken, async (req, res) => {
       data: null,
       ok: true
     });
+  }
+});
+
+// 清空当前用户的权限衰减（手动恢复权限）
+router.post('/admin/acl/index/clear-decay', verifyToken, async (req, res) => {
+  try {
+    const userId = req.userId;
+    const [userInfo] = await getUserPermissions(userId);
+    if (!userInfo) {
+      return res.error(404, '用户不存在');
+    }
+    // 清除当前业务用户的衰减状态
+    clearRiskDecay(userInfo.businessUserId);
+    res.success(null, '已清空权限衰减，权限已恢复');
+  } catch (err) {
+    console.log('清空权限衰减异常：', err);
+    res.error(500, '服务器内部错误，请稍后再试');
   }
 });
 

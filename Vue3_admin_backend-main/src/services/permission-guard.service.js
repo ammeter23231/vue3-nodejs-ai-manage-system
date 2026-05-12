@@ -84,9 +84,21 @@ function filterCodesByDecay(businessUserId, codes) {
   return codes.filter((code) => checkPermission(businessUserId, code));
 }
 
+function clearRiskDecay(businessUserId) {
+  decayStateMap.delete(businessUserId);
+}
+
+/** 清空衰减状态并刷新 type=2 菜单缓存（仅测试用） */
+function resetPermissionGuardForTests() {
+  decayStateMap.clear();
+  type2MenuCodeCache = null;
+}
+
 module.exports = {
   applyRiskDecay,
   reportNormalActivity,
   checkPermission,
-  filterCodesByDecay
+  filterCodesByDecay,
+  clearRiskDecay,
+  resetPermissionGuardForTests
 };

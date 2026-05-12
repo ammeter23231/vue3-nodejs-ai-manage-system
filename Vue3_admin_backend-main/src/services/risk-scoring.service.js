@@ -363,5 +363,7 @@ async function runPostRiskActions(businessUserId, scoreResult) {
 
 module.exports = {
   evaluateRiskScore,
-  runPostRiskActions
+  runPostRiskActions,
+  /** 供单测 Mock / 直接调用（生产由 runPostRiskActions 内部调用） */
+  callDeepSeekForVerify
 };

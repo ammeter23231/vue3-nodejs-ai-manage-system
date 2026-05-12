@@ -153,5 +153,10 @@ function startDataLifecycleCron() {
 
 module.exports = {
   runDataLifecycleNow,
-  startDataLifecycleCron
+  startDataLifecycleCron,
+  moveHotToWarm,
+  exportWarmToCold,
+  cleanupExpired,
+  ensureArchiveTableAndIndex,
+  ARCHIVE_DIR
 };

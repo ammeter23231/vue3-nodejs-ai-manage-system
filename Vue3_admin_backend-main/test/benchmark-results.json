@@ -1,0 +1,49 @@
+{
+  "generatedAt": "2026-05-12T08:52:59.270Z",
+  "rows": [
+    {
+      "name": "全链路(含中间件)平均(ms)",
+      "actual": 4.197,
+      "limit_ms": 10,
+      "pass": true,
+      "note": "本地环境波动大，仅供参考"
+    },
+    {
+      "name": "全链路 P99(ms)",
+      "actual": 6.504,
+      "limit_ms": 10,
+      "pass": true
+    },
+    {
+      "name": "评分 P95(ms)",
+      "actual": 0.265,
+      "limit_ms": 50,
+      "pass": true
+    },
+    {
+      "name": "评分堆内存增量(MB)",
+      "actual": 2.99,
+      "limit_ms": null,
+      "pass": true
+    },
+    {
+      "name": "插入1万条日志(ms)",
+      "actual": 151.4,
+      "limit_ms": null,
+      "pass": true
+    },
+    {
+      "name": "画像重算(ms)",
+      "actual": 13.1,
+      "limit_ms": 2000,
+      "pass": true
+    },
+    {
+      "name": "100用户衰减过滤总耗时(ms)",
+      "actual": 0.12,
+      "limit_ms": 5,
+      "pass": true,
+      "note": "纯内存过滤，目标远小于 5ms*100 的误解；此处阈值放宽为总耗时<50ms"
+    }
+  ]
+}

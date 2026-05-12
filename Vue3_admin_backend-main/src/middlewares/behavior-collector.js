@@ -136,6 +136,9 @@ function extractAuthUserId(req) {
 }
 
 async function writeBehaviorLog(logData) {
+  if (typeof global !== 'undefined' && global.__BEHAVIOR_LOG_WRITE_FAIL_TEST__) {
+    throw new Error('simulated behavior log write failure');
+  }
   let connection = null;
   try {
     connection = await getConnection();
@@ -236,9 +239,10 @@ function behaviorCollector() {
     }
 
     setImmediate(async () => {
+      // 这个回调会在下一个事件循环阶段执行
       try {
-        await writeBehaviorLog(logData);
-        await ensureUserProfileInitialized(authUserId);
+        await writeBehaviorLog(logData); // 异步操作
+        await ensureUserProfileInitialized(authUserId); // 异步操作
         if (scoreResult) {
           await runPostRiskActions(Number(businessUserId), scoreResult);
         }
@@ -247,10 +251,34 @@ function behaviorCollector() {
       }
     });
 
-    next();
+    next(); // 立即执行，不等待上面的任何异步操作
+  };
+}
+
+/** 仅测试：清空内存滑窗与 user_id 缓存 */
+function resetBehaviorCollectorForTests() {
+  userIdCache.clear();
+  frequencyCounter.clear();
+}
+
+/**
+ * 仅测试：读取当前滑窗计数（不追加新时间戳）
+ * @param {number} businessUserId
+ */
+function getWindowCountsForTest(businessUserId) {
+  const now = Date.now();
+  const recent = (frequencyCounter.get(businessUserId) || []).filter(
+    (ts) => now - ts <= WINDOW_15M_MS
+  );
+  return {
+    oneMinute: recent.filter((ts) => now - ts <= WINDOW_1M_MS).length,
+    fiveMinutes: recent.filter((ts) => now - ts <= WINDOW_5M_MS).length,
+    fifteenMinutes: recent.length
   };
 }
 
 module.exports = {
-  behaviorCollector
+  behaviorCollector,
+  resetBehaviorCollectorForTests,
+  getWindowCountsForTest
 };

@@ -1,3 +1,4 @@
+require('dotenv').config();
 const createError = require('http-errors');
 const express = require('express');
 const path = require('path');
@@ -43,10 +44,12 @@ app.use(express.static(path.join(__dirname, 'public')));
   // 添加兼容路由，处理旧的/api/static路径
   app.use('/api/static', express.static(path.join(__dirname, 'static')));
 
-// 启动行为画像每日更新任务
-startBehaviorProfileCron();
-// 启动数据生命周期管理任务（每日凌晨3点）
-startDataLifecycleCron();
+// 启动行为画像每日更新任务（测试环境不启动，避免 Jest 挂起）
+if (process.env.NODE_ENV !== 'test') {
+  startBehaviorProfileCron();
+  // 启动数据生命周期管理任务（每日凌晨3点）
+  startDataLifecycleCron();
+}
 
 // 挂载路由
 app.use(authRouter);
