@@ -88,6 +88,33 @@ function clearRiskDecay(businessUserId) {
   decayStateMap.delete(businessUserId);
 }
 
+/**
+ * 供安全接口读取当前内存中的权限衰减状态（不查库）。
+ * @param {number} businessUserId
+ * @returns {{ active: boolean, riskLevel: string|null, remainingMs: number, blockedMenuCount: number, decayExpireTime: number|null }}
+ */
+function getDecayStateSnapshot(businessUserId) {
+  clearExpiredDecayIfNeeded(businessUserId);
+  const state = decayStateMap.get(businessUserId);
+  if (!state) {
+    return {
+      active: false,
+      riskLevel: null,
+      remainingMs: 0,
+      blockedMenuCount: 0,
+      decayExpireTime: null
+    };
+  }
+  const remainingMs = Math.max(0, state.decayExpireTime - Date.now());
+  return {
+    active: true,
+    riskLevel: state.riskLevel,
+    remainingMs,
+    blockedMenuCount: state.blockedMenuCodes ? state.blockedMenuCodes.size : 0,
+    decayExpireTime: state.decayExpireTime
+  };
+}
+
 /** 清空衰减状态并刷新 type=2 菜单缓存（仅测试用） */
 function resetPermissionGuardForTests() {
   decayStateMap.clear();
@@ -100,5 +127,6 @@ module.exports = {
   checkPermission,
   filterCodesByDecay,
   clearRiskDecay,
+  getDecayStateSnapshot,
   resetPermissionGuardForTests
 };

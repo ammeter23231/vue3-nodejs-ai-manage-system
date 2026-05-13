@@ -5,6 +5,7 @@ const { userLogin, userLoginByPhone, getUserByPhone, registerUser, getUserPermis
 const { verifyToken } = require('../utils/verifyToken');
 const { issueTokenPair, rotateRefreshToken, revokeRefreshToken } = require('../utils/tokenService');
 const { filterCodesByDecay, clearRiskDecay } = require('../src/services/permission-guard.service');
+const { insertLoginLog } = require('../src/services/account-security.service');
 const REFRESH_COOKIE_NAME = 'refreshToken';
 
 // --- 短信验证码（本地开发版：内存存储 + TTL + 控制台打印） ---
@@ -118,6 +119,12 @@ router.post('/admin/acl/index/login', async (req, res) => {
 
     if (result.length > 0) {
       const userInfo = result[0];
+      const clientIp =
+        (req.headers['x-forwarded-for'] && String(req.headers['x-forwarded-for']).split(',')[0].trim()) ||
+        req.socket?.remoteAddress ||
+        req.ip ||
+        '';
+      insertLoginLog(userInfo.user_id, clientIp, req.get('user-agent') || '');
       const tokens = issueTokenPair({
         userid: userInfo.id,
         username: userInfo.username
@@ -163,6 +170,12 @@ router.post('/admin/acl/index/register', async (req, res) => {
       userid: created.id, // 注意：access token 使用 user 表自增主键 id
       username: String(username)
     });
+    const clientIp =
+      (req.headers['x-forwarded-for'] && String(req.headers['x-forwarded-for']).split(',')[0].trim()) ||
+      req.socket?.remoteAddress ||
+      req.ip ||
+      '';
+    insertLoginLog(created.user_id, clientIp, req.get('user-agent') || '');
     res.cookie(REFRESH_COOKIE_NAME, tokens.refreshToken, getRefreshCookieOptions());
     return res.success({ accessToken: tokens.accessToken }, 'success');
   } catch (err) {

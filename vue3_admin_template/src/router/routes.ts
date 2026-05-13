@@ -120,6 +120,63 @@ export const asnycRoute = [
           icon: 'Monitor',
         },
       },
+      {
+        path: '/acl/security',
+        component: () => import('@/views/security/SecurityLayout.vue'),
+        name: 'AccountSecurity',
+        redirect: '/acl/security/overview',
+        meta: {
+          title: '账号安全',
+          icon: 'Key',
+        },
+        children: [
+          {
+            path: '/acl/security/overview',
+            name: 'SecurityOverview',
+            component: () => import('@/views/security/SecurityOverview.vue'),
+            meta: {
+              title: '安全概览',
+              icon: 'DataBoard',
+            },
+          },
+          {
+            path: '/acl/security/risk-log',
+            name: 'RiskEventLog',
+            component: () => import('@/views/security/RiskEventLog.vue'),
+            meta: {
+              title: '风险事件日志',
+              icon: 'Warning',
+            },
+          },
+          {
+            path: '/acl/security/login-history',
+            name: 'LoginHistory',
+            component: () => import('@/views/security/LoginHistory.vue'),
+            meta: {
+              title: '登录历史',
+              icon: 'Clock',
+            },
+          },
+          {
+            path: '/acl/security/settings',
+            name: 'SecuritySettings',
+            component: () => import('@/views/security/SecuritySettings.vue'),
+            meta: {
+              title: '安全设置',
+              icon: 'Setting',
+            },
+          },
+          {
+            path: '/acl/security/admin-monitor',
+            name: 'AdminSecurityMonitor',
+            component: () => import('@/views/security/AdminSecurityMonitor.vue'),
+            meta: {
+              title: '管理员安全监控',
+              icon: 'View',
+            },
+          },
+        ],
+      },
     ],
   },
   // 以下紫色大括号内都是商品管理部分的路由

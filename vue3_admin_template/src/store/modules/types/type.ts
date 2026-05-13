@@ -8,6 +8,7 @@ export interface UserState {
   avatar: string
   buttons: string[]
   roleIds: (string | number)[] // 新增
+  roles: string[]
 }
 
 //定义分类仓库state对象的ts类型

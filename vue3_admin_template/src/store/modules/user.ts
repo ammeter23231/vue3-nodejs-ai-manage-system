@@ -54,6 +54,7 @@ const useUserStore = defineStore('User', {
       //存储当前用户是否包含某一个按钮
       buttons: [],
       roleIds: [], // 新增
+      roles: [],
     }
   },
   //异步|逻辑的地方
@@ -65,6 +66,7 @@ const useUserStore = defineStore('User', {
       this.avatar = ''
       this.buttons = []
       this.roleIds = []
+      this.roles = []
       this.menuRoutes = constantRoute // 重置为基础路由
       REMOVE_ACCESS_TOKEN() // 清除本地存储
     },
@@ -101,6 +103,7 @@ const useUserStore = defineStore('User', {
         if (localAvatar) this.avatar = normalizeAvatarUrl(localAvatar)
         this.buttons = result.data.buttons
         this.roleIds = result.data.roleIds // 新增：存储当前用户的角色ID列表
+        this.roles = result.data.roles || []
         // 计算当前用户需要展示的异步路由
         const userAsyncRoute = filterAsyncRoute(
           cloneDeep(asnycRoute),
