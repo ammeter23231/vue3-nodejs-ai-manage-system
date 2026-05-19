@@ -64,6 +64,11 @@ export default defineConfig(({ command, mode }) => {
           rewrite: (path) =>
             path.replace(new RegExp('^' + env.VITE_APP_BASE_API), ''),
         },
+        '/ws': {
+          target: 'http://localhost:5000',
+          ws: true,
+          changeOrigin: true,
+        },
       },
     },
   }

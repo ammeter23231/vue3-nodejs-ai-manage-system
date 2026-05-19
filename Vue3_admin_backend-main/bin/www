@@ -20,6 +20,8 @@ app.set('port', port);
  */
 
 var server = http.createServer(app);
+const { attachScreenWebSocket } = require('../src/services/screen-ws.service');
+attachScreenWebSocket(server);
 
 /**
  * Listen on provided port, on all network interfaces.

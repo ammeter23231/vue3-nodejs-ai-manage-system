@@ -6,4 +6,4 @@ export const REPORT_SCREEN_CHART_READY_KEY: InjectionKey<() => void> = Symbol(
 )
 
 /** 须与 index 中图表区异步组件个数一致 */
-export const SCREEN_CHART_SLOT_COUNT = 8
+export const SCREEN_CHART_SLOT_COUNT = 3

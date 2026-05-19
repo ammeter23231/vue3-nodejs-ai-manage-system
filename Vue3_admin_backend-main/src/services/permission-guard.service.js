@@ -115,6 +115,20 @@ function getDecayStateSnapshot(businessUserId) {
   };
 }
 
+/** 当前处于权限衰减中的账号数（内存态，供大屏等统计） */
+function countActiveDecays() {
+  const now = Date.now();
+  let count = 0;
+  for (const [userId, state] of decayStateMap.entries()) {
+    if (now <= state.decayExpireTime) {
+      count += 1;
+    } else {
+      decayStateMap.delete(userId);
+    }
+  }
+  return count;
+}
+
 /** 清空衰减状态并刷新 type=2 菜单缓存（仅测试用） */
 function resetPermissionGuardForTests() {
   decayStateMap.clear();
@@ -128,5 +142,6 @@ module.exports = {
   filterCodesByDecay,
   clearRiskDecay,
   getDecayStateSnapshot,
+  countActiveDecays,
   resetPermissionGuardForTests
 };
