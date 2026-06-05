@@ -66,6 +66,27 @@ const getMenuList = async () => {
         }
     }
 }
+
+// 查询所有菜单（一维扁平数组，不构建树形结构）
+const getMenuFlatList = async () => {
+    let connection = null
+    try {
+        connection = await getConnection()
+        const [rows] = await connection.query(
+            `SELECT menu_id, name, pid FROM menu`
+        )
+
+        return rows.map(row => ({
+            id: row.menu_id,
+            name: row.name,
+            parentId: row.pid,
+        }))
+    } finally {
+        if (connection) {
+            connection.release()
+        }
+    }
+}
 // 新增子菜单
 const permissionSave = async (params) => {
     let connection = null
@@ -142,6 +163,7 @@ const permissionDelete = async (id) => {
 
 module.exports = {
     getMenuList,
+    getMenuFlatList,
     permissionSave,
     permissionUpdate,
     permissionDelete

@@ -1,9 +1,17 @@
 <template>
-  <el-table
+  <div class="permission-page">
+    <el-input
+      v-model="searchKeyword"
+      placeholder="请输入菜单名称搜索..."
+      clearable
+      style="width: 320px; margin-bottom: 16px"
+    />
+    <el-table
     :data="PermisstionArr"
     style="width: 100%; margin-bottom: 20px"
     row-key="id"
     border
+    :row-style="handleRowStyle"
   >
     <el-table-column label="名称" prop="name"></el-table-column>
     <el-table-column label="权限值" prop="code"></el-table-column>
@@ -72,6 +80,7 @@
       </span>
     </template>
   </el-dialog>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -79,19 +88,29 @@ import { ref, onMounted, reactive } from 'vue'
 //引入获取菜单请求API
 import {
   reqAllPermisstion,
+  reqAllPermissionFlatList,
   reqAddOrUpdateMenu,
   reqRemoveMenu,
 } from '@/api/acl/menu'
 //引入ts类型
 import type {
   MenuParams,
-  PermisstionResponseData,
+  PermissionFlatList,
   PermisstionList,
   Permisstion,
 } from '@/api/acl/menu/type'
 import { ElMessage } from 'element-plus'
+import { usePermissionSearch } from './composables/usePermissionSearch'
 //存储菜单的数据
 let PermisstionArr = ref<PermisstionList>([])
+//扁平化菜单数据（用于搜索过滤）
+let permissionFlatList = ref<PermissionFlatList>([])
+//搜索关键词
+let searchKeyword = ref('')
+const { keyword, visibleIds } = usePermissionSearch(
+  permissionFlatList,
+  searchKeyword,
+)
 //控制对话框的显示与隐藏
 let dialogVisible = ref<boolean>(false)
 //携带的参数
@@ -107,10 +126,24 @@ onMounted(() => {
 })
 //获取菜单数据的方法
 const getHasPermisstion = async () => {
-  let result: PermisstionResponseData = await reqAllPermisstion()
-  if (result.code == 200) {
-    PermisstionArr.value = result.data
+  const [treeResult, flatResult] = await Promise.all([
+    reqAllPermisstion(),
+    reqAllPermissionFlatList(),
+  ])
+  if (treeResult.code == 200) {
+    PermisstionArr.value = treeResult.data
   }
+  if (flatResult.code == 200) {
+    permissionFlatList.value = flatResult.data
+  }
+}
+
+//搜索过滤：隐藏未命中节点及其父链之外的行
+const handleRowStyle = ({ row }: { row: Permisstion }) => {
+  if (keyword.value && !visibleIds.value.has(row.id as number)) {
+    return { display: 'none' }
+  }
+  return {}
 }
 
 //添加菜单按钮的回调

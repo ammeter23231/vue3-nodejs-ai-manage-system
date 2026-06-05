@@ -25,6 +25,17 @@ export interface PermisstionResponseData extends ResponseData {
   data: PermisstionList
 }
 
+// 菜单扁平化数据（用于搜索过滤）
+export interface PermissionFlatItem {
+  id: number
+  name: string
+  parentId: number
+}
+export type PermissionFlatList = PermissionFlatItem[]
+export interface PermissionFlatListResponseData extends ResponseData {
+  data: PermissionFlatList
+}
+
 //添加与修改菜单携带的参数的ts类型
 export interface MenuParams {
   id?: number //ID

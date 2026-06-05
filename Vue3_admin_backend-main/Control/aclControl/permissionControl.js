@@ -1,7 +1,18 @@
 const express = require('express')
 const router = express.Router()
 const {verifyToken} = require('../../utils/verifyToken')
-const {getMenuList,permissionSave,permissionUpdate,permissionDelete} = require("../../Mapper/acl/permissionMapper")
+const {getMenuList,getMenuFlatList,permissionSave,permissionUpdate,permissionDelete} = require("../../Mapper/acl/permissionMapper")
+
+// 获取全部菜单与按钮的扁平化数据（用于搜索过滤）
+router.get('/admin/acl/permission/flat-list', verifyToken, async (req, res) => {
+    try {
+        const result = await getMenuFlatList()
+        res.success(result)
+    } catch (err) {
+        console.log(err)
+        res.error(500, '服务器内部错误，请稍后再试')
+    }
+})
 
 // 获取全部菜单与按钮的标识数据
 router.get('/admin/acl/permission', verifyToken, async (req, res) => {
